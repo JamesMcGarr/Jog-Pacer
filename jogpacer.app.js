@@ -22,7 +22,8 @@ let alertMsg = ""; // New: Screen alert text
 let gpsFix = false;
 let gpsSats = 0;
 const SCREEN = { WORKOUT: 0, STATUS: 1 };
-let currentScreen = SCREEN.WORKOUT;
+let currentScreen = SCREEN.STATUS;
+let started = false;
 
 let logFile = Storage.open("workout.csv", "a");
 // Write header with GPS columns
@@ -30,7 +31,7 @@ if (logFile.getLength() === 0) {
   logFile.write("Timestamp,Phase,HR,Speed,Steps,Lat,Lon\n");
 }
 
-function update() {
+function updateWorkout() {
   timeLeft--;
 
   // 1. Check if phase is over
@@ -58,17 +59,21 @@ function update() {
 
   // 3. Log data (including GPS coordinates)
   let logLine = [
-    Date.now(), 
-    phases[phaseIdx].name, 
-    hr, 
-    speed.toFixed(2), 
-    steps, 
-    lat.toFixed(6), // Latitude
-    lon.toFixed(6)  // Longitude
+    Date.now(),
+    phases[phaseIdx].name,
+    hr,
+    speed.toFixed(2),
+    steps,
+    lat.toFixed(6),
+    lon.toFixed(6)
   ].join(",");
   logFile.write(logLine + "\n");
 
-  draw();
+  if (currentScreen === SCREEN.WORKOUT) draw();
+}
+
+function updateStatus() {
+  if (currentScreen === SCREEN.STATUS) drawStatus();
 }
 
 function drawStatus() {
@@ -120,7 +125,11 @@ function drawStatus() {
   // Hint
   g.setFont("6x8", 1).setFontAlign(0, 1);
   g.setColor("#888888");
-  g.drawString("< swipe to return >", g.getWidth() / 2, g.getHeight() - 4);
+  if (!started) {
+    g.drawString("tap to start", g.getWidth() / 2, g.getHeight() - 4);
+  } else {
+    g.drawString("< swipe for workout >", g.getWidth() / 2, g.getHeight() - 4);
+  }
   g.setColor("#000000");
 }
 
@@ -153,7 +162,8 @@ function draw() {
 }
 
 function finishWorkout() {
-  clearInterval(interval);
+  clearInterval(workoutInterval);
+  clearInterval(statusInterval);
   Bangle.removeListener('HRM', onHRM);
   Bangle.removeListener('GPS', onGPS);
   Bangle.removeListener('step', onStep);
@@ -178,10 +188,19 @@ Bangle.on('HRM', onHRM);
 Bangle.on('GPS', onGPS);
 Bangle.on('step', onStep);
 
+Bangle.on('tap', () => {
+  if (!started) {
+    started = true;
+    workoutInterval = setInterval(updateWorkout, 1000);
+    draw();
+  }
+});
+
 Bangle.on('swipe', () => {
   currentScreen = currentScreen === SCREEN.WORKOUT ? SCREEN.STATUS : SCREEN.WORKOUT;
   Bangle.buzz(100);
   draw();
 });
 
-let interval = setInterval(update, 1000);
+let workoutInterval;
+let statusInterval = setInterval(updateStatus, 5000);
