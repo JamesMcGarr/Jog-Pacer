@@ -10,13 +10,13 @@ const HR_ZONES = [
   [172, 182]  // Zone 5: maximum
 ];
 
-// Workout Phases: duration (seconds), shouldTrackHR (bool), name, zone
+// Workout Phases: duration (seconds), shouldTrackHR (bool), name, zone, gracePeriod (seconds)
 const phases = [
-  { dur: 300,  track: true,  name: "Warmup Jog", zone: 1 },
-  { dur: 300,  track: false, name: "Rest",       zone: 0 },
-  { dur: 1200, track: true,  name: "Main Jog",   zone: 2 },
-  { dur: 300,  track: false, name: "Rest",       zone: 0 },
-  { dur: 750,  track: true,  name: "Final Jog",  zone: 3 }
+  { dur: 300,  track: true,  name: "Warmup Jog", zone: 1, grace: 150 },
+  { dur: 300,  track: false, name: "Rest",       zone: 0, grace: 0  },
+  { dur: 1200, track: true,  name: "Main Jog",   zone: 2, grace: 90 },
+  { dur: 300,  track: false, name: "Rest",       zone: 0, grace: 0  },
+  { dur: 750,  track: true,  name: "Final Jog",  zone: 3, grace: 60 }
 ];
 
 let phaseIdx = 0;
@@ -30,6 +30,7 @@ let alertMsg = ""; // New: Screen alert text
 let gpsFix = false;
 let gpsSats = 0;
 let hrBuffer = [];
+let graceLeft = phases[0].grace;
 
 function hrMedian() {
   if (hrBuffer.length === 0) return 0;
@@ -66,18 +67,20 @@ function updateWorkout() {
       return;
     }
     timeLeft = phases[phaseIdx].dur;
+    graceLeft = phases[phaseIdx].grace;
     alertMsg = ""; // Clear alerts on phase change
     Bangle.buzz(3000); // Long buzz for phase change
   }
 
   // 2. Heart Rate Logic (Only during Jog phases)
+  if (graceLeft > 0) graceLeft--;
   let medianHR = hrMedian();
   let zone = HR_ZONES[phases[phaseIdx].zone];
   if (phases[phaseIdx].track && medianHR > 0) {
-    if (medianHR < zone[0]) {
-      alertMsg = "SPEED UP!";
-    } else if (medianHR > zone[1]) {
+    if (medianHR > zone[1]) {
       alertMsg = "SLOWER!";
+    } else if (graceLeft === 0 && medianHR < zone[0]) {
+      alertMsg = "SPEED UP!";
     } else {
       alertMsg = "";
     }
