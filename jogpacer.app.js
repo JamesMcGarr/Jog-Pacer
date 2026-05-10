@@ -123,11 +123,12 @@ function drawStatus() {
   }
 
   // Hint
-  g.setFont("6x8", 1).setFontAlign(0, 1);
-  g.setColor("#888888");
+  g.setFontAlign(0, 1);
   if (!started) {
-    g.drawString("tap to start", g.getWidth() / 2, g.getHeight() - 4);
+    g.setFont("6x8", 2).setColor("#00FF00");
+    g.drawString("TAP TO START", g.getWidth() / 2, g.getHeight() - 4);
   } else {
+    g.setFont("6x8", 1).setColor("#888888");
     g.drawString("< swipe for workout >", g.getWidth() / 2, g.getHeight() - 4);
   }
   g.setColor("#000000");
