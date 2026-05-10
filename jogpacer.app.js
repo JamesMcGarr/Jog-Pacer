@@ -185,14 +185,14 @@ function finishWorkout() {
   Bangle.removeListener('step', onStep);
   Bangle.setGPSPower(0, "jogpacer");
   Bangle.setHRMPower(0, "jogpacer");
-  Bangle.setOptions({ wakeOnTouch: false, wakeOnTwist: false });
+  Bangle.setOptions({ wakeOnTwist: false });
   g.clear().setFont("Vector", 20).setFontAlign(0,0).drawString("WORKOUT DONE!", g.getWidth()/2, g.getHeight()/2);
   Bangle.buzz(2000);
   setTimeout(() => Bangle.showLauncher(), 3000);
 }
 
 // Initialization
-Bangle.setOptions({ wakeOnTouch: true, wakeOnTwist: true });
+Bangle.setOptions({ wakeOnTwist: true });
 Bangle.setGPSPower(1, "jogpacer");
 Bangle.setHRMPower(1, "jogpacer");
 function onHRM(d) { hr = d.bpm; }
@@ -206,7 +206,7 @@ Bangle.on('HRM', onHRM);
 Bangle.on('GPS', onGPS);
 Bangle.on('step', onStep);
 
-Bangle.on('tap', () => {
+Bangle.on('touch', () => {
   if (!started) {
     started = true;
     workoutInterval = setInterval(updateWorkout, 1000);
