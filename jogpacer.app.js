@@ -35,7 +35,7 @@ let logFile = (function() {
     ("0" + now.getMinutes()).slice(-2) +
     ("0" + now.getSeconds()).slice(-2) + ".csv";
   let f = Storage.open(name, "a");
-  f.write("Timestamp,Phase,HR,Speed,Steps,Lat,Lon\n");
+  f.write("Timestamp,Phase,HR,Speed(kph),Steps,Lat,Lon\n");
   return f;
 })();
 
@@ -174,7 +174,7 @@ function draw() {
 
   // Bottom Stats
   g.setFont("6x8", 2).setFontAlign(0, 1);
-  g.drawString(`HR:${hr} Spd:${speed.toFixed(1)}`, g.getWidth()/2, g.getHeight() - 20);
+  g.drawString(`HR:${hr} kph:${speed.toFixed(1)}`, g.getWidth()/2, g.getHeight() - 20);
 }
 
 function finishWorkout() {
@@ -199,7 +199,7 @@ function onHRM(d) { hr = d.bpm; }
 function onGPS(d) {
   gpsFix = !!d.fix;
   gpsSats = d.satellites || 0;
-  if (d.fix) { speed = d.speed; lat = d.lat; lon = d.lon; }
+  if (d.fix) { speed = d.speed * 1.852; lat = d.lat; lon = d.lon; }
 }
 function onStep() { steps++; }
 Bangle.on('HRM', onHRM);
