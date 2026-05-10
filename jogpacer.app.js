@@ -21,7 +21,8 @@ let lon = 0; // New: GPS Longitude
 let alertMsg = ""; // New: Screen alert text
 let gpsFix = false;
 let gpsSats = 0;
-let currentScreen = 0; // 0 = workout, 1 = device status
+const SCREEN = { WORKOUT: 0, STATUS: 1 };
+let currentScreen = SCREEN.WORKOUT;
 
 let logFile = Storage.open("workout.csv", "a");
 // Write header with GPS columns
@@ -48,10 +49,8 @@ function update() {
   if (phases[phaseIdx].track && hr > 0) {
     if (hr < HR_LOW) {
       alertMsg = "SPEED UP!";
-      Bangle.buzz(200); // 1 buzz: Speed up!
     } else if (hr > HR_HIGH) {
       alertMsg = "SLOWER!";
-      Bangle.buzz(200).then(() => setTimeout(() => Bangle.buzz(200), 100)); // 2 buzzes: Slow down!
     } else {
       alertMsg = ""; // No alerts during rest
     }
@@ -126,7 +125,7 @@ function drawStatus() {
 }
 
 function draw() {
-  if (currentScreen === 1) { drawStatus(); return; }
+  if (currentScreen === SCREEN.STATUS) { drawStatus(); return; }
   g.clear();
   let p = phases[phaseIdx];
 
@@ -180,7 +179,8 @@ Bangle.on('GPS', onGPS);
 Bangle.on('step', onStep);
 
 Bangle.on('swipe', () => {
-  currentScreen = currentScreen === 0 ? 1 : 0;
+  currentScreen = currentScreen === SCREEN.WORKOUT ? SCREEN.STATUS : SCREEN.WORKOUT;
+  Bangle.buzz(100);
   draw();
 });
 
