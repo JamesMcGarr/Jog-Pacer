@@ -1,14 +1,22 @@
 const Storage = require("Storage");
-const HR_LOW = 146;
-const HR_HIGH = 164;
 
-// Workout Phases: duration (seconds), shouldTrackHR (bool), name
+// Heart rate zones: [low, high] bpm
+const HR_ZONES = [
+  [0,   0],   // Zone 0: rest (no tracking)
+  [91,  109], // Zone 1: very light
+  [109, 127], // Zone 2: light
+  [127, 146], // Zone 3: moderate
+  [146, 164], // Zone 4: hard
+  [164, 182]  // Zone 5: maximum
+];
+
+// Workout Phases: duration (seconds), shouldTrackHR (bool), name, zone
 const phases = [
-  { dur: 300,  track: true,  name: "Warmup Jog" },
-  { dur: 300,  track: false, name: "Rest" },
-  { dur: 1200, track: true,  name: "Main Jog" },
-  { dur: 300,  track: false, name: "Rest" },
-  { dur: 750,  track: true,  name: "Final Jog" }
+  { dur: 300,  track: true,  name: "Warmup Jog", zone: 2 },
+  { dur: 300,  track: false, name: "Rest",        zone: 0 },
+  { dur: 1200, track: true,  name: "Main Jog",    zone: 4 },
+  { dur: 300,  track: false, name: "Rest",        zone: 0 },
+  { dur: 750,  track: true,  name: "Final Jog",   zone: 4 }
 ];
 
 let phaseIdx = 0;
@@ -64,13 +72,14 @@ function updateWorkout() {
 
   // 2. Heart Rate Logic (Only during Jog phases)
   let medianHR = hrMedian();
+  let zone = HR_ZONES[phases[phaseIdx].zone];
   if (phases[phaseIdx].track && medianHR > 0) {
-    if (medianHR < HR_LOW) {
+    if (medianHR < zone[0]) {
       alertMsg = "SPEED UP!";
-    } else if (medianHR > HR_HIGH) {
+    } else if (medianHR > zone[1]) {
       alertMsg = "SLOWER!";
     } else {
-      alertMsg = ""; // No alerts during rest
+      alertMsg = "";
     }
   }
 
