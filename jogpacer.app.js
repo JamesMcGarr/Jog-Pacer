@@ -1,22 +1,22 @@
 const Storage = require("Storage");
 
-// Heart rate zones: [low, high] bpm
+// Heart rate zones: [low, high] bpm. Karvonen Scale for a 38yo male, RHR 83.
 const HR_ZONES = [
   [0,   0],   // Zone 0: rest (no tracking)
-  [91,  109], // Zone 1: very light
-  [109, 127], // Zone 2: light
-  [127, 146], // Zone 3: moderate
-  [146, 164], // Zone 4: hard
-  [164, 182]  // Zone 5: maximum
+  [132, 142], // Zone 1: very light
+  [142, 152], // Zone 2: light
+  [152, 162], // Zone 3: moderate
+  [162, 172], // Zone 4: hard
+  [172, 182]  // Zone 5: maximum
 ];
 
 // Workout Phases: duration (seconds), shouldTrackHR (bool), name, zone
 const phases = [
-  { dur: 300,  track: true,  name: "Warmup Jog", zone: 2 },
-  { dur: 300,  track: false, name: "Rest",        zone: 0 },
-  { dur: 1200, track: true,  name: "Main Jog",    zone: 4 },
-  { dur: 300,  track: false, name: "Rest",        zone: 0 },
-  { dur: 750,  track: true,  name: "Final Jog",   zone: 4 }
+  { dur: 300,  track: true,  name: "Warmup Jog", zone: 1 },
+  { dur: 300,  track: false, name: "Rest",       zone: 0 },
+  { dur: 1200, track: true,  name: "Main Jog",   zone: 2 },
+  { dur: 300,  track: false, name: "Rest",       zone: 0 },
+  { dur: 750,  track: true,  name: "Final Jog",  zone: 3 }
 ];
 
 let phaseIdx = 0;
