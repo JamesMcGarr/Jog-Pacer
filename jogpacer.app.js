@@ -25,11 +25,19 @@ const SCREEN = { WORKOUT: 0, STATUS: 1 };
 let currentScreen = SCREEN.STATUS;
 let started = false;
 
-let logFile = Storage.open("workout.csv", "a");
-// Write header with GPS columns
-if (logFile.getLength() === 0) {
-  logFile.write("Timestamp,Phase,HR,Speed,Steps,Lat,Lon\n");
-}
+let logFile = (function() {
+  let now = new Date();
+  let name = "jog-" +
+    now.getFullYear() +
+    ("0" + (now.getMonth() + 1)).slice(-2) +
+    ("0" + now.getDate()).slice(-2) + "-" +
+    ("0" + now.getHours()).slice(-2) +
+    ("0" + now.getMinutes()).slice(-2) +
+    ("0" + now.getSeconds()).slice(-2) + ".csv";
+  let f = Storage.open(name, "a");
+  f.write("Timestamp,Phase,HR,Speed,Steps,Lat,Lon\n");
+  return f;
+})();
 
 function updateWorkout() {
   timeLeft--;
@@ -58,8 +66,15 @@ function updateWorkout() {
   }
 
   // 3. Log data (including GPS coordinates)
+  let now = new Date();
+  let ts = now.getFullYear() + "-" +
+    ("0" + (now.getMonth() + 1)).slice(-2) + "-" +
+    ("0" + now.getDate()).slice(-2) + " " +
+    ("0" + now.getHours()).slice(-2) + ":" +
+    ("0" + now.getMinutes()).slice(-2) + ":" +
+    ("0" + now.getSeconds()).slice(-2);
   let logLine = [
-    Date.now(),
+    ts,
     phases[phaseIdx].name,
     hr,
     speed.toFixed(2),
