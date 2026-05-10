@@ -13,9 +13,9 @@ const HR_ZONES = [
 // Workout Phases: duration (seconds), shouldTrackHR (bool), name, zone, gracePeriod (seconds)
 const phases = [
   { dur: 300,  track: true,  name: "Warmup Jog", zone: 1, grace: 150 },
-  { dur: 300,  track: false, name: "Rest",       zone: 0, grace: 0  },
+  { dur: 300,  track: false, name: "Rest 1",     zone: 0, grace: 0  },
   { dur: 1200, track: true,  name: "Main Jog",   zone: 2, grace: 90 },
-  { dur: 300,  track: false, name: "Rest",       zone: 0, grace: 0  },
+  { dur: 300,  track: false, name: "Rest 2",     zone: 0, grace: 0  },
   { dur: 750,  track: true,  name: "Final Jog",  zone: 3, grace: 60 }
 ];
 
