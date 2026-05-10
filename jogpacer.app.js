@@ -21,6 +21,14 @@ let lon = 0; // New: GPS Longitude
 let alertMsg = ""; // New: Screen alert text
 let gpsFix = false;
 let gpsSats = 0;
+let hrBuffer = [];
+
+function hrMedian() {
+  if (hrBuffer.length === 0) return 0;
+  let sorted = hrBuffer.slice().sort((a, b) => a - b);
+  let mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 const SCREEN = { WORKOUT: 0, STATUS: 1 };
 let currentScreen = SCREEN.STATUS;
 let started = false;
@@ -55,10 +63,11 @@ function updateWorkout() {
   }
 
   // 2. Heart Rate Logic (Only during Jog phases)
-  if (phases[phaseIdx].track && hr > 0) {
-    if (hr < HR_LOW) {
+  let medianHR = hrMedian();
+  if (phases[phaseIdx].track && medianHR > 0) {
+    if (medianHR < HR_LOW) {
       alertMsg = "SPEED UP!";
-    } else if (hr > HR_HIGH) {
+    } else if (medianHR > HR_HIGH) {
       alertMsg = "SLOWER!";
     } else {
       alertMsg = ""; // No alerts during rest
@@ -195,7 +204,13 @@ function finishWorkout() {
 Bangle.setOptions({ wakeOnTwist: true });
 Bangle.setGPSPower(1, "jogpacer");
 Bangle.setHRMPower(1, "jogpacer");
-function onHRM(d) { hr = d.bpm; }
+function onHRM(d) {
+  hr = d.bpm;
+  if (hr > 0) {
+    hrBuffer.push(hr);
+    if (hrBuffer.length > 10) hrBuffer.shift();
+  }
+}
 function onGPS(d) {
   gpsFix = !!d.fix;
   gpsSats = d.satellites || 0;
