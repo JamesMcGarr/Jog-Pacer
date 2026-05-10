@@ -1,0 +1,7 @@
+{
+  "id": "jogpacer",
+  "name": "Jog Pacer",
+  "icon": "jogpacer.img",
+  "src": "jogpacer.app.js",
+  "type": "app"
+}
