@@ -128,8 +128,8 @@ function drawStatus() {
     g.setFont("6x8", 2).setColor("#00FF00");
     g.drawString("TAP TO START", g.getWidth() / 2, g.getHeight() - 4);
   } else {
-    g.setFont("6x8", 1).setColor("#888888");
-    g.drawString("< swipe for workout >", g.getWidth() / 2, g.getHeight() - 4);
+    g.setFont("6x8", 2).setColor("#888888");
+    g.drawString("< swipe >", g.getWidth() / 2, g.getHeight() - 4);
   }
   g.setColor("#000000");
 }
@@ -170,12 +170,14 @@ function finishWorkout() {
   Bangle.removeListener('step', onStep);
   Bangle.setGPSPower(0, "jogpacer");
   Bangle.setHRMPower(0, "jogpacer");
+  Bangle.setOptions({ wakeOnTouch: false, wakeOnTwist: false });
   g.clear().setFont("Vector", 20).setFontAlign(0,0).drawString("WORKOUT DONE!", g.getWidth()/2, g.getHeight()/2);
   Bangle.buzz(2000);
   setTimeout(() => Bangle.showLauncher(), 3000);
 }
 
 // Initialization
+Bangle.setOptions({ wakeOnTouch: true, wakeOnTwist: true });
 Bangle.setGPSPower(1, "jogpacer");
 Bangle.setHRMPower(1, "jogpacer");
 function onHRM(d) { hr = d.bpm; }
