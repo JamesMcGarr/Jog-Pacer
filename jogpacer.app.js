@@ -19,6 +19,9 @@ let steps = 0;
 let lat = 0; // New: GPS Latitude
 let lon = 0; // New: GPS Longitude
 let alertMsg = ""; // New: Screen alert text
+let gpsFix = false;
+let gpsSats = 0;
+let currentScreen = 0; // 0 = workout, 1 = device status
 
 let logFile = Storage.open("workout.csv", "a");
 // Write header with GPS columns
@@ -69,7 +72,61 @@ function update() {
   draw();
 }
 
+function drawStatus() {
+  g.clear();
+
+  // Title
+  g.setFont("6x8", 2).setFontAlign(0, -1);
+  g.drawString("DEVICE STATUS", g.getWidth() / 2, 10);
+
+  // Divider
+  g.drawLine(0, 30, g.getWidth(), 30);
+
+  let y = 50;
+  const lineH = 36;
+
+  // GPS
+  g.setFont("6x8", 2).setFontAlign(-1, -1);
+  g.drawString("GPS:", 10, y);
+  g.setFontAlign(1, -1);
+  if (gpsFix) {
+    g.setColor("#00FF00");
+    g.drawString(`FIX (${gpsSats} sats)`, g.getWidth() - 10, y);
+  } else {
+    g.setColor("#FF4400");
+    g.drawString("NO FIX", g.getWidth() - 10, y);
+  }
+  g.setColor("#000000");
+
+  // Pedometer
+  y += lineH;
+  g.setFontAlign(-1, -1);
+  g.drawString("STEPS:", 10, y);
+  g.setFontAlign(1, -1);
+  g.drawString(`${steps}`, g.getWidth() - 10, y);
+
+  // Heart Rate
+  y += lineH;
+  g.setFontAlign(-1, -1);
+  g.drawString("HR:", 10, y);
+  g.setFontAlign(1, -1);
+  if (hr > 0) {
+    g.drawString(`${hr} bpm`, g.getWidth() - 10, y);
+  } else {
+    g.setColor("#888888");
+    g.drawString("--", g.getWidth() - 10, y);
+    g.setColor("#000000");
+  }
+
+  // Hint
+  g.setFont("6x8", 1).setFontAlign(0, 1);
+  g.setColor("#888888");
+  g.drawString("< swipe to return >", g.getWidth() / 2, g.getHeight() - 4);
+  g.setColor("#000000");
+}
+
 function draw() {
+  if (currentScreen === 1) { drawStatus(); return; }
   g.clear();
   let p = phases[phaseIdx];
 
@@ -112,10 +169,19 @@ function finishWorkout() {
 Bangle.setGPSPower(1, "jogpacer");
 Bangle.setHRMPower(1, "jogpacer");
 function onHRM(d) { hr = d.bpm; }
-function onGPS(d) { if(d.fix) { speed = d.speed; lat = d.lat; lon = d.lon; } }
+function onGPS(d) {
+  gpsFix = !!d.fix;
+  gpsSats = d.satellites || 0;
+  if (d.fix) { speed = d.speed; lat = d.lat; lon = d.lon; }
+}
 function onStep() { steps++; }
 Bangle.on('HRM', onHRM);
 Bangle.on('GPS', onGPS);
 Bangle.on('step', onStep);
+
+Bangle.on('swipe', () => {
+  currentScreen = currentScreen === 0 ? 1 : 0;
+  draw();
+});
 
 let interval = setInterval(update, 1000);
