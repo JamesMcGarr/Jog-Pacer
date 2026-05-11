@@ -1,5 +1,8 @@
 const Storage = require("Storage");
 
+const HR_BUFFER_SIZE = 30;    // samples for median HR
+const SPEED_BUFFER_SIZE = 10; // samples for median speed
+
 // Heart rate zones: [low, high] bpm. Karvonen Scale for a 38yo male, RHR 83.
 const HR_ZONES = [
   [0,   0],   // Zone 0: rest (no tracking)
@@ -30,11 +33,18 @@ let alertMsg = ""; // New: Screen alert text
 let gpsFix = false;
 let gpsSats = 0;
 let hrBuffer = [];
+let speedBuffer = [];
 let graceLeft = phases[0].grace;
 
 function hrMedian() {
   if (hrBuffer.length === 0) return 0;
   let sorted = hrBuffer.slice().sort((a, b) => a - b);
+  let mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+function speedMedian() {
+  if (speedBuffer.length === 0) return 0;
+  let sorted = speedBuffer.slice().sort((a, b) => a - b);
   let mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
@@ -52,7 +62,7 @@ let logFile = (function() {
     ("0" + now.getMinutes()).slice(-2) +
     ("0" + now.getSeconds()).slice(-2) + ".csv";
   let f = Storage.open(name, "a");
-  f.write("Timestamp,Phase,HR,Speed(kph),Steps,Lat,Lon\n");
+  f.write("Timestamp,Phase,HR,Raw Speed(kph),Speed(kph),Steps,Lat,Lon\n");
   return f;
 })();
 
@@ -99,6 +109,7 @@ function updateWorkout() {
     phases[phaseIdx].name,
     hr,
     speed.toFixed(2),
+    speedMedian().toFixed(2),
     steps,
     lat.toFixed(6),
     lon.toFixed(6)
@@ -220,13 +231,13 @@ function onHRM(d) {
   hr = d.bpm;
   if (hr > 0) {
     hrBuffer.push(hr);
-    if (hrBuffer.length > 10) hrBuffer.shift();
+    if (hrBuffer.length > HR_BUFFER_SIZE) hrBuffer.shift();
   }
 }
 function onGPS(d) {
   gpsFix = !!d.fix;
   gpsSats = d.satellites || 0;
-  if (d.fix) { speed = d.speed * 1.852; lat = d.lat; lon = d.lon; }
+  if (d.fix) { speed = d.speed; speedBuffer.push(speed); if (speedBuffer.length > SPEED_BUFFER_SIZE) speedBuffer.shift(); lat = d.lat; lon = d.lon; }
 }
 function onStep() { steps++; }
 Bangle.on('HRM', onHRM);
