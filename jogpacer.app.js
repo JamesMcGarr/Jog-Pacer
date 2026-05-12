@@ -1,7 +1,7 @@
 const Storage = require("Storage");
 
 const HR_BUFFER_SIZE = 30;    // samples for median HR
-const SPEED_BUFFER_SIZE = 10; // samples for median speed
+const SPEED_BUFFER_SIZE = 20; // samples for median speed
 
 // Heart rate zones: [low, high] bpm. Karvonen Scale for a 38yo male, RHR 83.
 const HR_ZONES = [
@@ -206,7 +206,7 @@ function draw() {
 
   // Bottom Stats
   g.setFont("6x8", 2).setFontAlign(0, 1);
-  g.drawString(`HR:${hr} kph:${speed.toFixed(1)}`, g.getWidth()/2, g.getHeight() - 20);
+  g.drawString(`HR:${hr} kph:${speedMedian().toFixed(1)}`, g.getWidth()/2, g.getHeight() - 20);
 }
 
 function finishWorkout() {
