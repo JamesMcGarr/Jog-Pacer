@@ -90,3 +90,31 @@ Then retry.
 ```bash
 bluetoothctl disconnect CE:B4:F7:C7:3A:F6
 ```
+
+### "Unable to open device" / BLE permission error
+Node needs the `CAP_NET_RAW` capability to access BLE without `sudo`. Run once after installing or updating Node:
+```bash
+sudo setcap cap_net_raw+eip $(readlink -f $(which node))
+```
+Test the connection:
+```bash
+espruino --port CE:B4:F7:C7:3A:F6 -e "print(process.version)"
+```
+A successful connection prints the Espruino firmware version and exits.
+
+### Docs
+
+- https://www.npmjs.com/package/espruino
+
+### Hot reload app 
+
+Go to https://www.espruino.com/ide/remote/
+
+Get the Bridge's Peer ID
+
+`espruino --remote f40474e5-5813-4b39-8235-331eca9fa1ce --watch jogpacer.app.js`
+
+### Map
+
+- `python3 route_map.py logs/jog-20260514-195916.csv`
+- `python analytics/route_map.py logs/jog-20260522-194821.csv --no-tiles`
